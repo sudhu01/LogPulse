@@ -1,0 +1,172 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+/* The page is always dark: the brief pins a plain black ground. The glass kit reads `dark:`. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI Variable', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --color-ink: #000000;
+  --color-fg: #f5f5f7;
+  --color-fg-2: #a1a1a6; /* secondary text: 8.6:1 on black */
+  --color-fg-3: #86868b; /* tertiary, mono trail: 5.9:1 */
+  --color-rule: rgb(255 255 255 / 0.09);
+  --color-accent: #3291ff;
+  --color-accent-soft: #6eb0ff;
+  --color-ok: #30d158;
+  --color-warn: #ffd60a;
+  --color-bad: #ff453a;
+
+  /* Terminal profile */
+  --color-term: #0c0c0d;
+  --color-term-chrome: #2a2a2c;
+  --color-term-fg: #d4d4d6;
+  --color-term-dim: #8e8e93;
+  --color-term-green: #32d74b;
+  --color-term-cyan: #5ee0f5;
+  --color-term-red: #ff5f57;
+  --color-term-yellow: #ffd426;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  color-scheme: dark;
+  background: #000;
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-feature-settings: 'ss01', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: #000;
+}
+
+body {
+  overflow: hidden;
+}
+
+::selection {
+  background: rgb(50 145 255 / 0.42);
+  color: #fff;
+}
+
+input,
+textarea {
+  caret-color: var(--color-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Scrollbars: a thin graphite thumb, no track. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.16) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.16);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reveal of new conversation content: from already-visible, a short settle. */
+@keyframes settle {
+  from {
+    opacity: 0.001;
+    transform: translateY(6px);
+    filter: blur(3px);
+  }
+}
+.settle {
+  animation: settle 420ms var(--ease-out-expo) both;
+}
+
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.caret-blink {
+  animation: caret-blink 1.06s steps(1) infinite;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.pulse-dot {
+  animation: pulse-dot 1.2s ease-in-out infinite;
+}
+
+/* Fallback view sweep (no WebGL2 for the glass wave): the incoming view is uncovered from the
+   right edge leftwards while the outgoing view drifts left and dims. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-view-sweep] ::view-transition-new(root) {
+  animation: sweep-in 720ms var(--ease-out-expo) both;
+}
+html[data-view-sweep] ::view-transition-old(root) {
+  animation: sweep-out 720ms var(--ease-out-expo) both;
+}
+@keyframes sweep-in {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes sweep-out {
+  to {
+    transform: translateX(-12%);
+    filter: brightness(0.4) blur(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settle,
+  .pulse-dot {
+    animation: none;
+  }
+  .caret-blink {
+    animation: none;
+  }
+}
