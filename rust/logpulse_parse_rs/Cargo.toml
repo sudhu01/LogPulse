@@ -1,0 +1,32 @@
+[package]
+name = "logpulse_parse_rs"
+version = "0.1.0"
+edition = "2021"
+description = "High-performance Rust Drain3 log parser and Parquet pipeline for LogPulse"
+
+[lib]
+name = "logpulse_parse_rs"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+python = ["dep:pyo3"]
+extension-module = ["python", "pyo3/extension-module"]
+
+[dependencies]
+pyo3 = { version = "0.24", optional = true, features = ["generate-import-lib"] }
+rustc-hash = "2.1"
+rayon = "1.10"
+fancy-regex = "0.14"
+arrow-array = "54"
+arrow-buffer = "54"
+arrow-schema = "54"
+parquet = { version = "54", default-features = false, features = ["arrow", "zstd", "snap", "flate2", "lz4"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+flate2 = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

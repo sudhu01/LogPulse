@@ -1,0 +1,59 @@
+[project]
+name = "logpulse"
+version = "0.1.0"
+description = "Predictive incident intelligence over historical logs"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "duckdb>=1.1.0",
+    "polars>=1.12.0",
+    "pyarrow>=18.0.0",
+    "numpy>=2.0.0",
+    "scipy>=1.14.0",
+    "scikit-learn>=1.5.0",
+    "shap>=0.46.0",
+    "networkx>=3.4.0",
+    "pydantic>=2.9.0",
+    "typer>=0.12.0",
+    "rich>=13.9.0",
+    "drain3>=0.9.11",
+    "mcp>=2.3.0",
+    "claude-agent-sdk>=0.2.190",
+    "fastapi>=0.165.2",
+    "uvicorn>=0.55.0",
+    "httpx>=0.29.0",
+    "python-dotenv>=1.2.4",
+    "streamlit>=1.68.0",
+    "plotly>=7.2.0",
+    "matplotlib>=3.11.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.7.0",
+]
+
+[project.scripts]
+logpulse = "logpulse.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/logpulse"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
