@@ -124,6 +124,36 @@ class DetectorDefaults(BaseModel):
     ensemble_min_score: float = 0.5
 
 
+class PredictorConfig(BaseModel):
+    """Configuration for the Day 2 Failure Predictor (PLAN.md D2.4)."""
+
+    horizons_minutes: tuple[int, ...] = (15, 30, 60)
+    default_horizon_minutes: int = 30
+    window_size: str = "5m"
+    scopes: dict[str, tuple[str, ...]] = Field(
+        default_factory=lambda: {
+            "bgl": ("global", "rack", "service"),
+            "openstack": ("global", "service"),
+        }
+    )
+    # Non-label operational burst definition (used strictly without labels.parquet)
+    burst_min_detectors: int = 2
+    burst_min_errors: int = 10
+    burst_min_error_rate: float = 0.15
+    # Ground-truth BGL alert burst definition (used ONLY in logpulse.eval)
+    eval_alert_burst_min_alerts: int = 10
+    # Feature engineering & model hyperparameters
+    top_precursor_templates: int = 20
+    max_iter: int = 150
+    max_leaf_nodes: int = 31
+    learning_rate: float = 0.06
+    min_samples_leaf: int = 20
+    l2_regularization: float = 1.0
+    default_alarm_threshold: float = 0.5
+    shap_top_k: int = 5
+    max_shap_rows: int = 400
+
+
 class LogPulseConfig(BaseModel):
     """Single configuration object imported across LogPulse modules."""
 
@@ -133,6 +163,7 @@ class LogPulseConfig(BaseModel):
     default_window_size: str = "5m"
     bgl_split: BGLSplitConfig = Field(default_factory=BGLSplitConfig)
     detectors: DetectorDefaults = Field(default_factory=DetectorDefaults)
+    predictor: PredictorConfig = Field(default_factory=PredictorConfig)
     datasets: tuple[str, ...] = ("bgl", "openstack")
     ingest: IngestConfig = Field(default_factory=IngestConfig)
     parse: ParseConfig = Field(default_factory=ParseConfig)

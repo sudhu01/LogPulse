@@ -116,6 +116,57 @@ class CitedValue(BaseModel):
     tolerance: float = Field(default=0.05, ge=0.0, description="Allowed relative or absolute tolerance")
 
 
+class PredictionCitation(BaseModel):
+    """Structured citation against a row in `predictions.parquet` checked by `verify_finding`."""
+
+    dataset: str
+    scope_type: str = Field(..., description="global | service | rack")
+    scope_id: str = Field(..., description="Scope identifier, e.g. 'all', 'R23', 'KERNEL'")
+    window_start: datetime
+    horizon_minutes: int = Field(..., description="Forecast horizon in minutes: 15, 30, or 60")
+    field: str = Field(
+        ...,
+        description=(
+            "Field path on the prediction row, e.g. 'probability', 'threshold', 'is_alarm', "
+            "'risk_level', 'estimated_lead_time_min', 'current_error_rate', 'error_rate_ewma', "
+            "'error_rate_slope_1w', 'det_n_flagged', 'n_affected_racks', or "
+            "'driver:<feature>:shap', 'driver:<feature>:value', 'driver:<feature>:baseline'."
+        ),
+    )
+    expected: float | str | bool
+    tolerance: float = Field(default=0.05, ge=0.0, description="Allowed relative or absolute tolerance for numeric fields")
+
+    @field_validator("window_start", mode="after")
+    @classmethod
+    def _normalize_window_start(cls, v: datetime) -> datetime:
+        return _ensure_utc(v)
+
+
+class MetricCitation(BaseModel):
+    """Structured citation against a row in `window_metrics.parquet` checked by `verify_finding`."""
+
+    dataset: str
+    scope_type: str = Field(..., description="global | service | rack | host")
+    scope_id: str = Field(..., description="Scope identifier, e.g. 'all', 'R75', 'KERNEL'")
+    window_start: datetime
+    window_size: str = Field(default="5m", description="Window size: '1m', '5m', or '1h'")
+    metric: str = Field(
+        ...,
+        description=(
+            "Metric column in window_metrics, e.g. 'n_events', 'n_error', 'error_rate', "
+            "'n_unique_templates', 'n_new_templates', 'latency_p50', 'latency_p95', "
+            "'latency_max', 'http_5xx', or baseline columns like 'n_events_median'."
+        ),
+    )
+    expected: float
+    tolerance: float = Field(default=0.05, ge=0.0, description="Allowed relative or absolute tolerance")
+
+    @field_validator("window_start", mode="after")
+    @classmethod
+    def _normalize_window_start(cls, v: datetime) -> datetime:
+        return _ensure_utc(v)
+
+
 class Finding(BaseModel):
     """Agent-written finding backed by cited anomalies and log IDs (ARCHITECTURE §4.4)."""
 
@@ -128,6 +179,8 @@ class Finding(BaseModel):
     anomaly_ids: list[str] = Field(default_factory=list)
     log_ids: list[int] = Field(default_factory=list)
     cited_values: list[CitedValue] = Field(default_factory=list)
+    prediction_citations: list[PredictionCitation] = Field(default_factory=list)
+    metric_citations: list[MetricCitation] = Field(default_factory=list)
     time_window: TimeWindow | None = None
     status: Literal["proposed", "verified", "rejected"] = "proposed"
     verifier_notes: str = ""

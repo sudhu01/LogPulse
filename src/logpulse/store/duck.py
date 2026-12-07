@@ -12,7 +12,7 @@ import duckdb
 
 from logpulse.config import LogPulseConfig, config
 
-VIEWS = ("events", "templates", "window_metrics", "sessions")
+VIEWS = ("events", "templates", "window_metrics", "sessions", "predictions")
 EVENT_COLUMNS = "event_id, ts, service, host, level, template_id, message"
 TEMPLATE_SORTS = {
     "count": "count DESC, template_id",

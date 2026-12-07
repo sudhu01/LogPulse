@@ -10,7 +10,15 @@ from pathlib import Path
 from typing import Any, Literal
 
 import duckdb
+import networkx as nx
 
+from logpulse.evidence.grounding import (
+    MetricLookupFn,
+    PredictionLookupFn,
+    audit_prose_grounding,
+    verify_metric_citations,
+    verify_prediction_citations,
+)
 from logpulse.evidence.models import (
     Anomaly,
     Finding,
@@ -345,16 +353,24 @@ def verify_finding(
     *,
     events_lookup: EventLookupFn | None = None,
     events_path: Path | str | None = None,
+    con: duckdb.DuckDBPyConnection | None = None,
+    graph: nx.MultiDiGraph | None = None,
+    prediction_lookup: PredictionLookupFn | None = None,
+    metric_lookup: MetricLookupFn | None = None,
+    check_prose: bool = True,
     time_slack_seconds: float = 0.0,
 ) -> VerificationResult:
-    """Verify every citation in a finding against the EvidenceStore and event log (D1.6.2).
+    """Verify every citation and prose claim in a finding against stored evidence (never touches labels).
 
     Checks:
-      1. Finding cites at least one anomaly_id or log_id.
+      1. Finding cites at least one anomaly_id, log_id, prediction_citation, or metric_citation.
       2. Every cited anomaly_id exists in the store.
       3. Every cited log_id exists in events (or in cited anomalies if no event store is provided).
       4. Every cited quantitative value matches the stored anomaly value within tolerance.
       5. Time ranges overlap (between cited anomalies, finding.time_window, and cited log timestamps).
+      6. Every structured prediction_citation matches `predictions.parquet` (when present).
+      7. Every structured metric_citation matches `window_metrics.parquet` (when present).
+      8. Deterministic prose & store grounding checks over `title` + `claim` (when `check_prose=True`).
     """
     if isinstance(finding, str):
         loaded = store.get_finding(finding)
@@ -383,20 +399,27 @@ def verify_finding(
     issues: list[str] = []
 
     # 1. Non-empty evidence
-    has_citations = bool(finding_obj.anomaly_ids or finding_obj.log_ids)
+    has_citations = bool(
+        finding_obj.anomaly_ids
+        or finding_obj.log_ids
+        or finding_obj.prediction_citations
+        or finding_obj.metric_citations
+    )
     checks.append(
         VerificationCheck(
             name="has_citations",
             passed=has_citations,
             detail=(
-                f"Cites {len(finding_obj.anomaly_ids)} anomaly IDs and {len(finding_obj.log_ids)} log IDs."
+                f"Cites {len(finding_obj.anomaly_ids)} anomaly IDs, {len(finding_obj.log_ids)} log IDs, "
+                f"{len(finding_obj.prediction_citations)} prediction citations, and "
+                f"{len(finding_obj.metric_citations)} metric citations."
                 if has_citations
-                else "Finding cites neither anomaly_ids nor log_ids."
+                else "Finding cites no anomaly_ids, log_ids, prediction_citations, or metric_citations."
             ),
         )
     )
     if not has_citations:
-        issues.append("Finding has no anomaly_ids or log_ids citations.")
+        issues.append("Finding has no anomaly_ids, log_ids, prediction_citations, or metric_citations.")
 
     # 2. Cited anomaly IDs exist
     resolved_anomalies: dict[str, Anomaly] = {}
@@ -544,6 +567,66 @@ def verify_finding(
     )
     if not time_ok:
         issues.extend(time_issues)
+
+    # 6. Structured prediction citations
+    pred_check, pred_issues = verify_prediction_citations(
+        finding_obj.prediction_citations,
+        con=con,
+        prediction_lookup=prediction_lookup,
+    )
+    if pred_check is not None:
+        checks.append(
+            VerificationCheck(
+                name=pred_check.name,
+                passed=pred_check.passed,
+                detail=pred_check.detail,
+            )
+        )
+        issues.extend(pred_issues)
+
+    # 7. Structured metric citations
+    met_check, met_issues = verify_metric_citations(
+        finding_obj.metric_citations,
+        con=con,
+        metric_lookup=metric_lookup,
+    )
+    if met_check is not None:
+        checks.append(
+            VerificationCheck(
+                name=met_check.name,
+                passed=met_check.passed,
+                detail=met_check.detail,
+            )
+        )
+        issues.extend(met_issues)
+
+    # 8. Deterministic prose & store grounding over title + claim
+    if check_prose:
+        inferred_ds = finding_obj.dataset
+        if inferred_ds is None and resolved_anomalies:
+            ds_set = {a.dataset for a in resolved_anomalies.values()}
+            if len(ds_set) == 1:
+                inferred_ds = next(iter(ds_set))
+        prose_text = "\n".join(p for p in (finding_obj.title, finding_obj.claim) if p)
+        prose_ref_win = finding_obj.time_window
+        if prose_ref_win is None and anom_list:
+            prose_ref_win = TimeWindow(
+                start=min(a.window.start for a in anom_list),
+                end=max(a.window.end for a in anom_list),
+            )
+        prose_res = audit_prose_grounding(
+            prose_text,
+            store=store,
+            con=con,
+            graph=graph,
+            events_lookup=events_lookup,
+            dataset=inferred_ds,
+            reference_window=prose_ref_win,
+            self_finding_id=finding_obj.finding_id or None,
+        )
+        for gc in prose_res.checks:
+            checks.append(VerificationCheck(name=gc.name, passed=gc.passed, detail=gc.detail))
+        issues.extend(prose_res.issues)
 
     valid = len(issues) == 0
     summary = (
