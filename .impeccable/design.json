@@ -1,0 +1,573 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T09:57:05+00:00",
+  "title": "Design System: LogPulse",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Pure Black",
+        "canonical": "oklch(0% 0 0)",
+        "tonalRamp": [
+          "#000000",
+          "#0c0c0d",
+          "#1c1c1e",
+          "#2a2a2c",
+          "#48484a",
+          "#636366",
+          "#8e8e93",
+          "#f5f5f7"
+        ]
+      },
+      "fg": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "oklch(97.1% 0.003 286.4)",
+        "tonalRamp": [
+          "oklch(15% 0.001 286.4)",
+          "oklch(26% 0.001 286.4)",
+          "oklch(37% 0.002 286.4)",
+          "oklch(48% 0.002 286.4)",
+          "oklch(60% 0.003 286.4)",
+          "oklch(72% 0.002 286.4)",
+          "oklch(84% 0.002 286.4)",
+          "oklch(95% 0.001 286.4)"
+        ]
+      },
+      "fg-2": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "oklch(71.1% 0.007 286.2)",
+        "tonalRamp": [
+          "oklch(15% 0.003 286.2)",
+          "oklch(26% 0.004 286.2)",
+          "oklch(37% 0.005 286.2)",
+          "oklch(48% 0.006 286.2)",
+          "oklch(60% 0.007 286.2)",
+          "oklch(72% 0.006 286.2)",
+          "oklch(84% 0.005 286.2)",
+          "oklch(95% 0.004 286.2)"
+        ]
+      },
+      "fg-3": {
+        "role": "neutral",
+        "displayName": "Ash",
+        "canonical": "oklch(62.2% 0.007 286.2)",
+        "tonalRamp": [
+          "oklch(15% 0.003 286.2)",
+          "oklch(26% 0.004 286.2)",
+          "oklch(37% 0.005 286.2)",
+          "oklch(48% 0.006 286.2)",
+          "oklch(60% 0.007 286.2)",
+          "oklch(72% 0.006 286.2)",
+          "oklch(84% 0.005 286.2)",
+          "oklch(95% 0.004 286.2)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgb(255 255 255 / 0.09)",
+        "tonalRamp": [
+          "rgb(255 255 255 / 0.05)",
+          "rgb(255 255 255 / 0.07)",
+          "rgb(255 255 255 / 0.09)",
+          "rgb(255 255 255 / 0.13)",
+          "rgb(255 255 255 / 0.16)",
+          "rgb(255 255 255 / 0.20)",
+          "rgb(255 255 255 / 0.25)",
+          "rgb(255 255 255 / 0.34)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Signal Blue",
+        "canonical": "oklch(65.8% 0.185 255.0)",
+        "tonalRamp": [
+          "oklch(15% 0.066 255.0)",
+          "oklch(26% 0.095 255.0)",
+          "oklch(37% 0.124 255.0)",
+          "oklch(48% 0.153 255.0)",
+          "oklch(60% 0.185 255.0)",
+          "oklch(72% 0.153 255.0)",
+          "oklch(84% 0.122 255.0)",
+          "oklch(95% 0.093 255.0)"
+        ]
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Soft Signal",
+        "canonical": "oklch(74.6% 0.133 253.8)",
+        "tonalRamp": [
+          "oklch(15% 0.048 253.8)",
+          "oklch(26% 0.069 253.8)",
+          "oklch(37% 0.090 253.8)",
+          "oklch(48% 0.111 253.8)",
+          "oklch(60% 0.133 253.8)",
+          "oklch(72% 0.111 253.8)",
+          "oklch(84% 0.088 253.8)",
+          "oklch(95% 0.067 253.8)"
+        ]
+      },
+      "ok": {
+        "role": "status",
+        "displayName": "Verified Green",
+        "canonical": "oklch(75.6% 0.208 147.0)",
+        "tonalRamp": [
+          "oklch(15% 0.074 147.0)",
+          "oklch(26% 0.107 147.0)",
+          "oklch(37% 0.140 147.0)",
+          "oklch(48% 0.173 147.0)",
+          "oklch(60% 0.208 147.0)",
+          "oklch(72% 0.173 147.0)",
+          "oklch(84% 0.137 147.0)",
+          "oklch(95% 0.104 147.0)"
+        ]
+      },
+      "warn": {
+        "role": "status",
+        "displayName": "Caution Yellow",
+        "canonical": "oklch(88.5% 0.181 94.8)",
+        "tonalRamp": [
+          "oklch(15% 0.064 94.8)",
+          "oklch(26% 0.093 94.8)",
+          "oklch(37% 0.121 94.8)",
+          "oklch(48% 0.150 94.8)",
+          "oklch(60% 0.181 94.8)",
+          "oklch(72% 0.150 94.8)",
+          "oklch(84% 0.119 94.8)",
+          "oklch(95% 0.090 94.8)"
+        ]
+      },
+      "bad": {
+        "role": "status",
+        "displayName": "Fault Red",
+        "canonical": "oklch(66.3% 0.224 28.3)",
+        "tonalRamp": [
+          "oklch(15% 0.080 28.3)",
+          "oklch(26% 0.115 28.3)",
+          "oklch(37% 0.150 28.3)",
+          "oklch(48% 0.185 28.3)",
+          "oklch(60% 0.224 28.3)",
+          "oklch(72% 0.185 28.3)",
+          "oklch(84% 0.147 28.3)",
+          "oklch(95% 0.112 28.3)"
+        ]
+      },
+      "composer-fill": {
+        "role": "neutral",
+        "displayName": "Composer Fill",
+        "canonical": "oklch(22.7% 0.004 286.1)",
+        "tonalRamp": [
+          "oklch(15% 0.001 286.1)",
+          "oklch(26% 0.002 286.1)",
+          "oklch(37% 0.003 286.1)",
+          "oklch(48% 0.003 286.1)",
+          "oklch(60% 0.004 286.1)",
+          "oklch(72% 0.003 286.1)",
+          "oklch(84% 0.003 286.1)",
+          "oklch(95% 0.002 286.1)"
+        ]
+      },
+      "term": {
+        "role": "terminal",
+        "displayName": "Console Black",
+        "canonical": "oklch(15.5% 0.002 286.2)",
+        "tonalRamp": [
+          "oklch(15% 0.001 286.2)",
+          "oklch(26% 0.001 286.2)",
+          "oklch(37% 0.001 286.2)",
+          "oklch(48% 0.002 286.2)",
+          "oklch(60% 0.002 286.2)",
+          "oklch(72% 0.002 286.2)",
+          "oklch(84% 0.001 286.2)",
+          "oklch(95% 0.001 286.2)"
+        ]
+      },
+      "term-chrome": {
+        "role": "terminal",
+        "displayName": "Window Chrome",
+        "canonical": "oklch(28.6% 0.004 286.2)",
+        "tonalRamp": [
+          "oklch(15% 0.001 286.2)",
+          "oklch(26% 0.002 286.2)",
+          "oklch(37% 0.002 286.2)",
+          "oklch(48% 0.003 286.2)",
+          "oklch(60% 0.004 286.2)",
+          "oklch(72% 0.003 286.2)",
+          "oklch(84% 0.002 286.2)",
+          "oklch(95% 0.002 286.2)"
+        ]
+      },
+      "term-fg": {
+        "role": "terminal",
+        "displayName": "Console Text",
+        "canonical": "oklch(87.1% 0.003 286.3)",
+        "tonalRamp": [
+          "oklch(15% 0.001 286.3)",
+          "oklch(26% 0.001 286.3)",
+          "oklch(37% 0.002 286.3)",
+          "oklch(48% 0.002 286.3)",
+          "oklch(60% 0.003 286.3)",
+          "oklch(72% 0.002 286.3)",
+          "oklch(84% 0.002 286.3)",
+          "oklch(95% 0.001 286.3)"
+        ]
+      },
+      "term-dim": {
+        "role": "terminal",
+        "displayName": "Console Dim",
+        "canonical": "oklch(64.8% 0.007 286.2)",
+        "tonalRamp": [
+          "oklch(15% 0.003 286.2)",
+          "oklch(26% 0.004 286.2)",
+          "oklch(37% 0.005 286.2)",
+          "oklch(48% 0.006 286.2)",
+          "oklch(60% 0.007 286.2)",
+          "oklch(72% 0.006 286.2)",
+          "oklch(84% 0.005 286.2)",
+          "oklch(95% 0.004 286.2)"
+        ]
+      },
+      "term-green": {
+        "role": "terminal",
+        "displayName": "Prompt Green",
+        "canonical": "oklch(77.0% 0.224 145.0)",
+        "tonalRamp": [
+          "oklch(15% 0.080 145.0)",
+          "oklch(26% 0.115 145.0)",
+          "oklch(37% 0.151 145.0)",
+          "oklch(48% 0.186 145.0)",
+          "oklch(60% 0.224 145.0)",
+          "oklch(72% 0.186 145.0)",
+          "oklch(84% 0.147 145.0)",
+          "oklch(95% 0.112 145.0)"
+        ]
+      },
+      "term-cyan": {
+        "role": "terminal",
+        "displayName": "Data Cyan",
+        "canonical": "oklch(84.3% 0.117 209.8)",
+        "tonalRamp": [
+          "oklch(15% 0.042 209.8)",
+          "oklch(26% 0.060 209.8)",
+          "oklch(37% 0.078 209.8)",
+          "oklch(48% 0.097 209.8)",
+          "oklch(60% 0.117 209.8)",
+          "oklch(72% 0.097 209.8)",
+          "oklch(84% 0.077 209.8)",
+          "oklch(95% 0.058 209.8)"
+        ]
+      },
+      "term-yellow": {
+        "role": "terminal",
+        "displayName": "Warn Yellow",
+        "canonical": "oklch(88.2% 0.173 93.2)",
+        "tonalRamp": [
+          "oklch(15% 0.062 93.2)",
+          "oklch(26% 0.089 93.2)",
+          "oklch(37% 0.116 93.2)",
+          "oklch(48% 0.144 93.2)",
+          "oklch(60% 0.173 93.2)",
+          "oklch(72% 0.144 93.2)",
+          "oklch(84% 0.114 93.2)",
+          "oklch(95% 0.087 93.2)"
+        ]
+      },
+      "term-red": {
+        "role": "terminal",
+        "displayName": "Fault Red (terminal)",
+        "canonical": "oklch(69.4% 0.196 26.4)",
+        "tonalRamp": [
+          "oklch(15% 0.070 26.4)",
+          "oklch(26% 0.101 26.4)",
+          "oklch(37% 0.132 26.4)",
+          "oklch(48% 0.163 26.4)",
+          "oklch(60% 0.196 26.4)",
+          "oklch(72% 0.163 26.4)",
+          "oklch(84% 0.129 26.4)",
+          "oklch(95% 0.098 26.4)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The one empty-state headline, \"Ask your logs.\""
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Stats line under the display, tabular."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card heads."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Agent prose, max 68ch."
+      },
+      "body-small": {
+        "displayName": "Body small",
+        "purpose": "Card descriptions, command descriptions, chip text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Table headers and chart footnotes in Ash."
+      },
+      "mono-step": {
+        "displayName": "Mono step",
+        "purpose": "Agent step trail."
+      },
+      "mono-meta": {
+        "displayName": "Mono meta",
+        "purpose": "Card meta, cost line, chart axes (11px)."
+      },
+      "terminal": {
+        "displayName": "Terminal",
+        "purpose": "Entire terminal body; ligatures off."
+      }
+    },
+    "glassOptics": {
+      "name": "CLEAR_ON_BLACK",
+      "source": "web/src/lib/glass.ts",
+      "value": {
+        "tintColor": "#000000",
+        "borderColor": "#ffffff",
+        "borderAlpha": 0.34,
+        "borderWidth": 1,
+        "outlineAlpha": 0,
+        "light": 0.55,
+        "rim": 1.1,
+        "rimWidth": 0.8,
+        "refraction": 1.4,
+        "dispersion": 0.06,
+        "saturation": 1.3
+      },
+      "usage": {
+        "card": {
+          "tint": 0.1,
+          "blur": 0
+        },
+        "top-bar": {
+          "tint": 0.62,
+          "blur": 14,
+          "source": "FROSTED_BAR"
+        },
+        "composer-hero-layer": {
+          "tint": 0.12,
+          "blur": 0
+        },
+        "composer-dock-layer": {
+          "tint": 0.62,
+          "blur": 14,
+          "source": "FROSTED_BAR"
+        },
+        "user-capsule": {
+          "tint": 0.14,
+          "blur": 0
+        },
+        "finding-chip": {
+          "tint": 0.14,
+          "blur": 0
+        },
+        "command-menu": {
+          "tint": 0.72,
+          "blur": 12
+        }
+      }
+    },
+    "shadows": [
+      {
+        "name": "glass-ambient",
+        "value": "0 16.5px 36px rgba(0, 0, 0, 0.08), 0 26.4px 55.9px rgba(0, 0, 0, 0.08)",
+        "purpose": "Built into every vendored glass card; never add another."
+      },
+      {
+        "name": "terminal-window",
+        "value": "0 0 0 1px rgb(255 255 255 / 0.13), 0 28px 70px rgb(0 0 0 / 0.9), 0 10px 24px rgb(0 0 0 / 0.6)",
+        "purpose": "The one OS-style lift, terminal window only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "All system motion: settle, sweep fallback, terminal zoom (300ms)."
+      },
+      {
+        "name": "settle",
+        "value": "420ms; from opacity 0.001, translateY(6px), blur(3px)",
+        "purpose": "Reveal of new conversation content."
+      },
+      {
+        "name": "pulse-dot",
+        "value": "1.2s ease-in-out infinite; opacity 0.35 to 1",
+        "purpose": "Running agent step."
+      },
+      {
+        "name": "caret-blink",
+        "value": "1.06s steps(1) infinite",
+        "purpose": "Terminal block cursor while focused."
+      },
+      {
+        "name": "view-sweep",
+        "value": "sweepPage from right, tune { gather 160, hold 0.6, strike 1.1, snap 260, beat 0, release 520, run 1100, ripple 0, dusk 0.06 }",
+        "purpose": "Chat and terminal toggle; the toggle stays put (data-sweep-keep)."
+      },
+      {
+        "name": "view-sweep-fallback",
+        "value": "720ms ease-out-expo; new: clip-path inset(0 0 0 100%) to inset(0); old: translateX(-12%), brightness(0.4) blur(2px)",
+        "purpose": "View Transition fallback without WebGL2; instant swap under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Send Button",
+      "kind": "button",
+      "refersTo": "button-send",
+      "description": "Filled Signal Blue circle with an up-arrow; the composer's only action. Swaps to a white Stop circle while the agent runs.",
+      "html": "<button class=\"ds-send\" aria-label=\"Send\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 19V5M5 12l7-7 7 7\"/></svg></button>",
+      "css": ".ds-send { width: 44px; height: 44px; border-radius: 9999px; border: 0; display: inline-grid; place-items: center; background: var(--color-accent, #3291ff); color: #fff; cursor: pointer; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1px rgb(255 255 255 / 0.18); transition: filter 0.2s, transform 0.2s; } .ds-send:hover { filter: brightness(1.08); } .ds-send:active { transform: scale(0.96); } .ds-send:focus-visible { outline: 2px solid #3291ff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Glass Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Clear glass pill for suggestions and card follow-up actions; slash commands set in mono.",
+      "html": "<div class=\"ds-row\"><button class=\"ds-chip ds-mono\">/overview bgl</button><button class=\"ds-chip\">Signals before the 1 Dec burst</button></div>",
+      "css": ".ds-row { display: flex; gap: 8px; flex-wrap: wrap; padding: 16px; background: #000; } .ds-chip { height: 40px; padding: 0 20px; border-radius: 9999px; background: rgb(0 0 0 / 0.12); border: 1px solid rgb(255 255 255 / 0.34); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 16.5px 36px rgba(0,0,0,0.08), 0 26.4px 55.9px rgba(0,0,0,0.08); color: #f5f5f7; font: 500 14px 'Geist Variable', system-ui, sans-serif; cursor: pointer; transition: background 0.2s; } .ds-chip:hover { background: rgb(255 255 255 / 0.08); } .ds-chip:focus-visible { outline: 2px solid #3291ff; outline-offset: 2px; } .ds-mono { font-family: 'Geist Mono Variable', ui-monospace, monospace; }"
+    },
+    {
+      "name": "Segmented Tabs",
+      "kind": "nav",
+      "refersTo": "segment-active",
+      "description": "Pill track with a Signal Blue active segment; dataset switch and view toggle.",
+      "html": "<div class=\"ds-wrap\"><div class=\"ds-tabs\" role=\"radiogroup\"><button class=\"ds-tab is-on\" role=\"radio\" aria-checked=\"true\">BGL</button><button class=\"ds-tab\" role=\"radio\" aria-checked=\"false\">OpenStack</button></div></div>",
+      "css": ".ds-wrap { padding: 16px; background: #000; } .ds-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 9999px; background: rgb(255 255 255 / 0.08); } .ds-tab { height: 40px; padding: 0 16px; border: 0; border-radius: 9999px; background: transparent; color: rgb(255 255 255 / 0.8); font: 600 14px 'Geist Variable', system-ui, sans-serif; cursor: pointer; transition: color 0.2s, background 0.2s; } .ds-tab:hover { color: #fff; } .ds-tab.is-on { background: #3291ff; color: #fff; } .ds-tab:focus-visible { outline: 2px solid #3291ff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Composer",
+      "kind": "input",
+      "refersTo": "composer",
+      "description": "64px glass pill over a #1c1c1e/80 backing with a 20% white border; caret in accent; send circle on the right.",
+      "html": "<div class=\"ds-wrap\"><form class=\"ds-composer\" onsubmit=\"return false\"><input class=\"ds-composer-input\" placeholder=\"Ask LogPulse, or type / for commands\"><button class=\"ds-send\" aria-label=\"Send\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 19V5M5 12l7-7 7 7\"/></svg></button></form></div>",
+      "css": ".ds-wrap { padding: 16px; background: #000; } .ds-composer { display: flex; align-items: center; height: 64px; padding: 0 10px 0 24px; border-radius: 9999px; border: 1px solid rgb(255 255 255 / 0.2); background: rgb(28 28 30 / 0.8); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18); transition: border-color 0.2s; } .ds-composer:focus-within { border-color: rgb(255 255 255 / 0.34); } .ds-composer-input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #f5f5f7; caret-color: #3291ff; font: 400 17px 'Geist Variable', system-ui, sans-serif; } .ds-composer-input::placeholder { color: #86868b; } .ds-send { width: 44px; height: 44px; margin-left: 12px; border-radius: 9999px; border: 0; display: inline-grid; place-items: center; background: #3291ff; color: #fff; cursor: pointer; } .ds-send:focus-visible { outline: 2px solid #3291ff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Result Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The one content container: clear glass, 28px corners, 24px padding, never nested; rows divided by the 9% hairline.",
+      "html": "<div class=\"ds-wrap\"><section class=\"ds-card\"><div class=\"ds-card-head\"><h3>BGL overview</h3><div class=\"ds-meta\">2005-06-03 → 2006-01-04 · UTC</div></div><p class=\"ds-facts\">4,747,963 lines · 1,847 templates · 69 racks · 4,260 anomalies</p><table class=\"ds-table\"><tr><th>ID</th><th>Scope</th><th>Score</th></tr><tr><td class=\"ds-id\">A-bgl-000004</td><td>rack:R75</td><td>1.00</td></tr><tr><td class=\"ds-id\">A-bgl-000011</td><td>rack:R46</td><td>0.94</td></tr></table></section></div>",
+      "css": ".ds-wrap { padding: 16px; background: #000; } .ds-card { padding: 24px; border-radius: 28px; background: rgb(0 0 0 / 0.1); border: 1px solid rgb(255 255 255 / 0.34); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2); color: #f5f5f7; font-family: 'Geist Variable', system-ui, sans-serif; } .ds-card-head { margin-bottom: 16px; } .ds-card-head h3 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; } .ds-meta { margin-top: 2px; font: 12px 'Geist Mono Variable', ui-monospace, monospace; color: #86868b; } .ds-facts { margin: 0 0 16px; font-size: 15px; line-height: 1.6; } .ds-table { width: 100%; border-collapse: collapse; font-size: 14px; } .ds-table th { padding-bottom: 10px; text-align: left; font-size: 12px; font-weight: 500; color: #86868b; } .ds-table td { padding: 10px 0; border-top: 1px solid rgb(255 255 255 / 0.09); font-variant-numeric: tabular-nums; } .ds-id { font-family: 'Geist Mono Variable', ui-monospace, monospace; font-size: 13px; text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.25); text-underline-offset: 5px; cursor: pointer; transition: color 0.2s; } .ds-id:hover { color: #6eb0ff; text-decoration-color: #6eb0ff; }"
+    },
+    {
+      "name": "Agent Step Trail",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Mono 13px streaming list: agent · tool(args), ending in a green check, red cross, or pulsing accent dot; closes with the cost line.",
+      "html": "<div class=\"ds-wrap\"><ol class=\"ds-steps\"><li><span class=\"d\">explorer ·</span> list_anomalies<span class=\"d\">(bgl, limit=6)</span> <span class=\"ok\">✓</span></li><li><span class=\"d\">verifier ·</span> verify_finding<span class=\"d\">(F-0001)</span> <span class=\"dot\"></span></li></ol><p class=\"ds-cost\">$0.42 · 9 turns · 38s</p></div>",
+      "css": ".ds-wrap { padding: 16px; background: #000; } .ds-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font: 13px/20px 'Geist Mono Variable', ui-monospace, monospace; color: #f5f5f7; } .ds-steps .d { color: #86868b; } .ds-steps .ok { color: #30d158; } .ds-steps .dot { display: inline-block; width: 6px; height: 6px; border-radius: 9999px; background: #3291ff; animation: ds-pulse 1.2s ease-in-out infinite; } @keyframes ds-pulse { 0%,100% { opacity: 0.35 } 50% { opacity: 1 } } @media (prefers-reduced-motion: reduce) { .ds-steps .dot { animation: none; } } .ds-cost { margin: 20px 0 0; font: 12px 'Geist Mono Variable', ui-monospace, monospace; color: #86868b; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Finding Chip",
+      "kind": "chip",
+      "refersTo": "finding-chip",
+      "description": "Glass pill with status dot, mono finding ID, status, truncated title; opens /findings.",
+      "html": "<div class=\"ds-wrap\"><button class=\"ds-finding\"><span class=\"ds-dot\"></span><span class=\"ds-fid\">F-0001</span><span class=\"ds-st\">verified</span><span class=\"ds-t\">· Event burst across five racks</span></button></div>",
+      "css": ".ds-wrap { padding: 16px; background: #000; } .ds-finding { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 9999px; background: rgb(0 0 0 / 0.12); border: 1px solid rgb(255 255 255 / 0.34); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 16.5px 36px rgba(0,0,0,0.08), 0 26.4px 55.9px rgba(0,0,0,0.08); color: #f5f5f7; font: 14px 'Geist Variable', system-ui, sans-serif; cursor: pointer; transition: background 0.2s; } .ds-finding:hover { background: rgb(255 255 255 / 0.06); } .ds-finding:focus-visible { outline: 2px solid #3291ff; outline-offset: 2px; } .ds-dot { width: 8px; height: 8px; border-radius: 9999px; background: #30d158; } .ds-fid { font: 13px 'Geist Mono Variable', ui-monospace, monospace; } .ds-st { color: #a1a1a6; } .ds-t { max-width: 36ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }"
+    },
+    {
+      "name": "Terminal Window",
+      "kind": "custom",
+      "refersTo": "terminal-window",
+      "description": "Original macOS-style window: 38px chrome, traffic lights, centred title, Geist Mono 15px body with ANSI green prompt and cyan data.",
+      "html": "<div class=\"ds-wrap\"><section class=\"ds-term\"><header class=\"ds-chrome\"><span class=\"ds-tl r\"></span><span class=\"ds-tl y\"></span><span class=\"ds-tl g\"></span><h1>logpulse — ask — 126×36</h1></header><div class=\"ds-body\"><div><span class=\"gr\">logpulse</span> <span class=\"dm\">~</span> <span class=\"gr\">bgl ❯</span> /evidence A-bgl-000004</div><div><span class=\"cy\">A-bgl-000004</span> <span class=\"dm\">·</span> robust_zscore + ewma <span class=\"dm\">·</span> rack:R75</div><div><b>DRIVERS</b></div><div>n_events     <span class=\"cy\">█████████████████▊</span> 2.0k vs 16</div><div><span class=\"dm\">4518295</span>  KERNEL  <span class=\"rd\">FATAL</span>  machine check interrupt</div><div><span class=\"gr\">logpulse</span> <span class=\"dm\">~</span> <span class=\"gr\">bgl ❯</span> <span class=\"cur\"> </span></div></div></section></div>",
+      "css": ".ds-wrap { padding: 24px; background: #000; } .ds-term { border-radius: 11px; overflow: hidden; background: #0c0c0d; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.13), 0 28px 70px rgb(0 0 0 / 0.9), 0 10px 24px rgb(0 0 0 / 0.6); } .ds-chrome { position: relative; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; background: #2a2a2c; border-bottom: 1px solid rgb(0 0 0 / 0.6); } .ds-chrome h1 { position: absolute; inset: auto 0; margin: 0; text-align: center; font: 600 13px 'Geist Variable', system-ui, sans-serif; color: #c7c7cc; pointer-events: none; } .ds-tl { width: 12px; height: 12px; border-radius: 9999px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25); } .ds-tl.r { background: #ff5f57; } .ds-tl.y { background: #febc2e; } .ds-tl.g { background: #28c840; } .ds-body { padding: 12px 20px; font: 15px/1.45 'Geist Mono Variable', ui-monospace, monospace; font-variant-ligatures: none; color: #d4d4d6; white-space: pre; overflow-x: auto; } .ds-body b { color: #fff; } .gr { color: #32d74b; } .cy { color: #5ee0f5; } .rd { color: #ff5f57; } .dm { color: #8e8e93; } .cur { background: #d4d4d6; animation: ds-blink 1.06s steps(1) infinite; } @keyframes ds-blink { 50% { opacity: 0 } } @media (prefers-reduced-motion: reduce) { .cur { animation: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Glass Over the Console",
+    "overview": "LogPulse is one conversation shown in two worlds that share a black ground. The chat world is clear Apple-style liquid glass floating over flat #000. The glass has almost no tint, so you see it as a lit rim, a bright inner line and the way content bends behind it. The terminal world is an original macOS-style terminal window, with traffic lights, a centred title, Geist Mono at 15px and ANSI colour. Both views read the same turns. A pill toggle in the top-right corner swaps between them, and the incoming view sweeps in from the right edge.\n\nThe system is sparse because it has to be read off a projector. White and grey type sits on black, one blue marks the thing you can act on, green marks what has been verified, and red marks only what failed. Content cards sit flat in the reading flow. Only the controls you type into or navigate with (top bar, composer) float. The bar that content scrolls under is frosted so that text behind it never competes. The terminal is the one place with an OS-style drop shadow, because a window is the native material of that world.",
+    "keyCharacteristics": [
+      "Flat `#000` ground in both worlds. Never a gradient, never a light mode.",
+      "Clear glass in the flow: tint 0.10 to 0.14, blur 0, a white rim at 34% alpha, refraction 1.4, dispersion 0.06. Frosted glass (tint 0.62 to 0.72, blur 12 to 14) only where content scrolls underneath.",
+      "Every control is a full pill. Content cards use 28px corners. The terminal window uses 11px.",
+      "Geist for the interface. Geist Mono only for agent steps, IDs, slash commands, cost, and the whole terminal.",
+      "One accent (`accent`) for selection, send and links. Green means verified. Red means failure.",
+      "Views switch with a sweep from right to left. Reduced motion makes the swap instant."
+    ],
+    "rules": [
+      {
+        "name": "The One Blue Rule",
+        "body": "`accent` is the only chromatic colour that means \"act here\". It never decorates. If a blue element can't be clicked, selected or watched as it runs, it shouldn't be blue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Means Broken Rule",
+        "body": "Red appears only for failure: FATAL, error, rejected, offline, and anomaly markers. It is never used for emphasis, branding or \"important\". The direction contract said \"red only for FATAL\", and the build applies that to every failure state in both worlds. This file records the build's broader rule.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Palettes Rule",
+        "body": "Chat tokens never appear inside the terminal, and terminal tokens never appear in the chat. The worlds use the same hues for the same meanings but keep separate values. Terminal hues are slightly brighter so they read on `term`.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Is Machine Rule",
+        "body": "Mono marks machine output: tool names, arguments, IDs, slash commands, cost, timings, and the terminal. Human sentences stay in Geist, even inside a card about machine data.",
+        "section": "typography"
+      },
+      {
+        "name": "The Projector Floor Rule",
+        "body": "Terminal text is 15px on desktop, and chat body is never below 16px. Nothing a judge needs to read goes under 12px.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "The chat world has no uppercase labels and no tracking-widened eyebrows. Headings are sentence case at weight 600. In the terminal, uppercase bold section heads (DRIVERS, LOG LINES) and table headers are native TUI conventions, and they stay in that world.",
+        "section": "typography"
+      },
+      {
+        "name": "The Only Glass Floats Rule",
+        "body": "Fixed, floating elements are glass: the top bar, the composer, the view toggle, and the slash-command menu. Cards, chips and capsules are also glass but scroll with the content. Nothing floats that isn't glass.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Clear In The Flow Rule",
+        "body": "Glass that scrolls with the content (cards, capsules, chips) uses `blur: 0` and tint 0.10 to 0.14, so the black stays black inside. Glass that live content passes under is frosted so the text behind it never competes: the top bar and the docked composer use tint 0.62 and blur 14, and the slash-command menu uses tint 0.72 and blur 12. Nothing in between.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep every view on flat `#000`, and keep in-flow glass clear (tint 0.10 to 0.14, blur 0, `CLEAR_ON_BLACK` optics).",
+      "Do use the vendored Liquid Glass UI components verbatim, customising them only through props and classes (`tint`, `blur`, `optics`, `highlightClassName`, `rounded-*`).",
+      "Do make every control a full pill, and every content card a 28px rounded glass card that is never nested.",
+      "Do set machine output in Geist Mono (steps, IDs, commands, cost) and human sentences in Geist.",
+      "Do keep the terminal at 15px Geist Mono with ligatures off, and draw its tables, bars and sparklines as text that reflows to the measured column count.",
+      "Do switch views with the sweep from the right, and fall back to the clip-path sweep, then to an instant swap.",
+      "Do end every agent turn with its mono cost line."
+    ],
+    "donts": [
+      "Don't use `accent` for anything that can't be acted on, selected, or watched as it runs.",
+      "Don't use red for anything except failure (FATAL, error, rejected, offline, anomaly markers).",
+      "Don't frost glass that scrolls with the content. Frosting is only for surfaces that live content passes underneath (top bar, docked composer, command menu).",
+      "Don't add borders other than glass rims and the 9% white `rule` hairline.",
+      "Don't add drop shadows in the chat world. The terminal window's OS shadow is the only one.",
+      "Don't use uppercase or letter-spaced labels in the chat world. They belong only to the terminal's native TUI headings.",
+      "Don't bring chat tokens or glass into the terminal window, or ANSI colours into the chat."
+    ]
+  }
+}

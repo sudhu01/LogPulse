@@ -15,79 +15,95 @@ Predictive incident intelligence over historical logs. This document is the syst
 
 ```mermaid
 flowchart TB
-  subgraph RAW["Raw data (data/raw)"]
-    BGL["BGL.log<br/>4.75M lines, 7 months<br/>infrastructure"]
-    OS["OpenStack logs<br/>208k lines, nova-*<br/>application"]
+  %% ---------- Presentation ----------
+  subgraph WEB["Web UI · React 19 + Vite + Tailwind (web/)"]
+    direction LR
+    CHAT["Chat view ⇄ Terminal (TUI) view<br/>results render inline"]
+    SLASH["/slash commands<br/>data views · $0"]
+    FREE["Free text<br/>agent run · cost shown"]
   end
 
-  subgraph PIPE["Batch pipeline (no LLM)"]
-    ING["Ingest adapters<br/>per-format line parsers"]
-    PARSE["Normalise + Drain3<br/>template mining"]
-    FEAT["Feature builder<br/>windows, sessions, metrics"]
-    DET["Detectors<br/>stats · rare template ·<br/>IsolationForest · Markov→DeepLog"]
-    EXP["Explainers<br/>SHAP"]
-    GB["Graph builder"]
-    EVAL["Evaluation<br/>(only place labels are read)"]
+  CLI["CLI<br/>logpulse ask / investigate"]
+
+  %% ---------- Service ----------
+  subgraph API["Agent service · FastAPI (logpulse serve)"]
+    direction LR
+    DATA["/data/*<br/>overview · templates · anomalies ·<br/>evidence · metrics · findings · eval"]
+    ASK["POST /ask · GET /runs/{id}/events (SSE)<br/>POST /runs/{id}/interrupt · /threads<br/>thread → session_id"]
   end
 
-  subgraph STORE["Stores (data/processed)"]
-    EV[("events.parquet<br/>+ DuckDB")]
-    TPL[("templates")]
-    MET[("window metrics<br/>sessions")]
-    ANOM[("evidence store<br/>anomalies + attributions")]
-    KG[("knowledge graph<br/>NetworkX")]
-    FIND[("findings +<br/>trajectory logs")]
-  end
-
-  subgraph MCP["LogPulse MCP server"]
-    T1["query_logs · get_templates · get_metrics"]
-    T2["list_anomalies · get_evidence · explain_anomaly"]
-    T3["get_subgraph · correlate* · predict_failure*"]
-    T4["record_finding · verify_finding"]
-  end
-
-  subgraph AGENTS["Agent layer: Claude Agent SDK runner"]
+  %% ---------- Agents ----------
+  subgraph RUN["Runner · Claude Agent SDK (ClaudeSDKClient)"]
     ORCH["Orchestrator"]
-    EXPL["Explorer / Analyst (D1)"]
+    EXPL["Explorer (D1)"]
     CORR["Correlator (D2)"]
     PRED["Predictor (D2)"]
     ADV["Advisor (D3)"]
-    VER["Verifier (all days)"]
+    VER["Verifier<br/>rejects findings with bad citations"]
+    GUARD["Locked down: built-in tools disallowed · setting_sources=[]<br/>max_turns 20 · max_budget_usd 1.50 · resume per thread"]
   end
 
-  API["Agent service (FastAPI)<br/>POST /ask · GET /runs/{id}/events (SSE)<br/>session resume · budgets · trajectory log"]
-  CLI["CLI<br/>logpulse ask / investigate"]
-  UI["Dashboard (Streamlit)<br/>Ask LogPulse chat · Investigate buttons<br/>+ Markdown report"]
+  %% ---------- Tools ----------
+  subgraph TOOLS["logpulse.tools · plain functions + guardrails"]
+    T1["dataset_overview · query_logs · get_templates · get_metrics"]
+    T2["list_anomalies · get_evidence · explain_anomaly · get_subgraph"]
+    T3["record_finding · verify_finding"]
+    T4["D2: correlate · predict_failure<br/>D3: recommend_actions"]
+    TG["limit 20 / cap 100 · truncated messages · ≤200 points · never returns labels"]
+  end
 
-  BGL --> ING
-  OS --> ING
-  ING --> PARSE --> EV
-  PARSE --> TPL
-  EV --> FEAT --> MET
-  MET --> DET --> ANOM
-  DET --> EXP --> ANOM
-  EV --> GB --> KG
-  ANOM --> GB
-  ANOM -.-> EVAL
-  EV --> T1
-  TPL --> T1
-  MET --> T1
-  ANOM --> T2
-  KG --> T3
-  FIND <--> T4
-  MCP <--> AGENTS
+  SDKMCP["In-process SDK MCP server<br/>mcp__logpulse__*"]
+  STDIO["stdio MCP server (.mcp.json)<br/>Claude Code during development"]
+
+  %% ---------- Stores ----------
+  subgraph STORES["Stores · data/processed"]
+    direction LR
+    EV[("events + templates<br/>Parquet + DuckDB")]
+    MET[("window metrics ·<br/>sessions · matrices")]
+    ANOM[("evidence store<br/>anomalies + SHAP")]
+    KG[("knowledge graph<br/>rack › midplane › node ·<br/>services · instances · templates")]
+    FIND[("findings +<br/>trajectories → SFT/RL later")]
+  end
+
+  %% ---------- Pipeline ----------
+  subgraph PIPE["Batch pipeline · no LLM (logpulse pipeline)"]
+    ING["Adapters<br/>BGL · OpenStack"]
+    PARSE["Masking + Drain3 in Rust<br/>logpulse_parse_rs · Python fallback"]
+    FEAT["Windows · sessions · matrices"]
+    DET["Detectors: robust z-score · EWMA · rare template ·<br/>IsolationForest + SHAP · Markov sequence · ensemble ranker<br/>D2: DeepLog · failure predictor"]
+    GB["Graph builder"]
+  end
+
+  EVAL["eval<br/>only reader of labels<br/>P/R/F1 vs FATAL baseline"]
+  RAW[/"BGL.log · infra · 4.75M lines<br/>OpenStack nova-* · app · 208k lines"/]
+
+  %% ---------- Flows ----------
+  SLASH -- "Vite proxy /api/*" --> DATA
+  FREE -- "Vite proxy /api/*" --> ASK
+  ASK -. "SSE: run_started · text · tool_call ·<br/>tool_result_summary · finding_recorded · done" .-> CHAT
+
+  ASK -- "background run" --> ORCH
+  CLI --> ORCH
   ORCH --> EXPL & CORR & PRED & ADV
   EXPL & CORR & PRED & ADV --> VER
-  UI -- "user query" --> API
-  API -- "streamed events" --> UI
-  CLI --> AGENTS
-  API --> AGENTS
-  ANOM --> UI
-  FIND --> UI
-  MET --> UI
+
+  RUN <--> SDKMCP
+  SDKMCP --> TOOLS
+  STDIO --> TOOLS
+  DATA -- "direct call" --> TOOLS
+
+  TOOLS --> EV & MET & ANOM & KG
+  T3 <--> FIND
+
+  RAW --> ING --> PARSE --> EV
+  EV --> FEAT --> MET
+  MET --> DET --> ANOM
+  EV --> GB
+  ANOM --> GB --> KG
+  ANOM -.-> EVAL
 ```
 
-`*` = added on Day 2.
+Slash commands in the web UI call `/data/*`, which runs the tool functions directly at no model cost. Free text goes to `/ask`, which starts a Claude Agent SDK run that reaches the same tools through the in-process MCP server. Dotted lines are the event stream back to the UI and the label-only path into `eval`. D2/D3 items are planned, not built yet.
 
 ## 3. Datasets
 
@@ -189,17 +205,18 @@ flowchart LR
   B --> C["mask variables<br/>IP · hex · uuid · req-id ·<br/>numbers · BGL location"]
   C --> D{"masked msg<br/>in cache?"}
   D -- yes --> F["template_id"]
-  D -- no --> E["Drain3 add_log_message"] --> F
+  D -- no --> E["Drain3 (Rust: logpulse_parse_rs,<br/>Python drain3 fallback)"] --> F
   F --> G["batch of rows"] --> H["events.parquet<br/>(chunked writes)"]
 ```
 
 | Module | Responsibility |
 |---|---|
 | `logpulse.ingest` | `LogAdapter` protocol (`detect`, `parse_line -> RawRecord`). `BGLAdapter`, `OpenStackAdapter`. Streams files in chunks, never loads 740 MB at once. `profile` builds the dataset profile report. |
-| `logpulse.parse` | Masking rules, Drain3 wrapper with a masked-message cache (BGL repeats heavily, so the cache cuts Drain3 calls by orders of magnitude), template table. Validated against Loghub's 2k structured samples. |
+| `logpulse.parse` | Masking rules, Drain3 wrapper with a masked-message cache (BGL repeats heavily, so the cache cuts Drain3 calls by orders of magnitude), template table, parser validation (`validate.py`, grouping accuracy on Loghub's 2k structured samples). Masking and Drain run in the native Rust extension when it's installed, with the pure-Python path as fallback. |
+| `rust/logpulse_parse_rs` | Rust extension (`masking.rs`, `drain.rs`, `pipeline.rs`) built as a Python wheel. Same output as the Python path, much faster on BGL's 4.75M lines. |
 | `logpulse.store` | DuckDB connection over the Parquet files, schema checks, standard queries. |
 | `logpulse.features` | Window aggregation (1m, 5m, 1h) per scope, sessionisation, template-count matrices (raw and proportion-normalised). |
-| `logpulse.detect` | `Detector` base (`fit`, `score`, `explain`, `to_evidence`). Day 1: `RobustZScore` (MAD), `EWMA`, `RareTemplate` (new or rare template), `IForestWindow`, `MarkovSequence`. Day 2: `DeepLog`, `FailurePredictor`. |
+| `logpulse.detect` | `Detector` base (`fit`, `score`, `explain`, `to_evidence`). Day 1: `RobustZScore` (MAD), `EWMA`, `RareTemplate` (new or rare template), `IForestWindow`, `MarkovSequence`, plus `EnsembleRanker` that merges overlapping anomalies into one ranked list. Day 2: `DeepLog`, `FailurePredictor`. |
 | `logpulse.explain` | SHAP `TreeExplainer` for IsolationForest and the failure predictor. Attributions are attached to evidence. |
 | `logpulse.graph` | Builds and queries the knowledge graph. `get_subgraph(entity, hops, time_window)`. |
 | `logpulse.evidence` | Pydantic models for anomalies and findings, JSONL store, ID minting, citation checks. |
@@ -207,8 +224,8 @@ flowchart LR
 | `logpulse.tools` | The tool functions from section 7 as plain, typed Python (no MCP or agent imports). Unit-tested directly. |
 | `logpulse.mcp_server` | Two thin adapters over `logpulse.tools`: an in-process SDK MCP server for the runner, and a FastMCP stdio server so interactive Claude Code sessions can use the same tools while developing. |
 | `logpulse.agents` | Agent definitions and prompts, the Agent SDK runner, trajectory logger. |
-| `logpulse.api` | FastAPI agent service: starts runs, streams events, keeps chat-to-session mapping. |
-| `dashboard/` | Streamlit app, a thin client of the data stores and the agent service. |
+| `logpulse.api` | FastAPI agent service (`logpulse serve`). `app.py`: starts runs, streams events, keeps chat-to-session mapping. `data.py`: the `/data/*` router that calls the tool functions directly, with no model cost. |
+| `web/` | React 19 + TypeScript + Vite + Tailwind v4 front end. Chat-first, with a terminal view. Proxies `/api/*` to the agent service. See `PRODUCT.md`. |
 
 ## 6. Knowledge graph
 
@@ -319,22 +336,23 @@ sequenceDiagram
 - **Locked down.** Claude Code's built-in tools (Bash, Read, Write, Edit, Web*) are removed with `disallowed_tools`, and only `mcp__logpulse__*` and the subagent tool are in `allowed_tools`. `setting_sources=[]`, so no user or project settings, CLAUDE.md or hooks from the developer's machine leak into runs. The agent can only touch data through our tools.
 - **Limits per run.** `max_turns` and `max_budget_usd`. Cost and token usage are read from `ResultMessage.total_cost_usd` and `model_usage` (which includes subagents) and logged.
 - **Sessions.** `ResultMessage.session_id` is stored per chat thread. A follow-up question passes `resume=<session_id>`, so the agent remembers what it already looked at.
-- **Events.** The runner turns SDK messages into a small event stream: `text`, `tool_call` (name + args, with `parent_tool_use_id` showing which subagent made it), `tool_result_summary`, `finding_recorded`, `done` (cost, turns, session ID). The same events go to the trajectory log, the CLI and the dashboard.
+- **Events.** The runner turns SDK messages into a small event stream: `run_started`, `text`, `tool_call` (name + args), `tool_result_summary`, `finding_recorded`, `error`, `done` (`total_cost_usd`, `num_turns`, `session_id`). Every event carries `agent` (orchestrator, explorer or verifier), worked out from `parent_tool_use_id`. The same events go to the trajectory log, the CLI and the web UI.
 - **Auth.** `ANTHROPIC_API_KEY` from `.env` (gitignored). The SDK drives the Claude Code CLI as a subprocess, so the CLI must be installed on the machine running the service.
 
 ### 8.2 Invocation paths
 
 | Entry point | Use | How |
 |---|---|---|
-| Dashboard chat ("Ask LogPulse") | Free-form questions: "why did rack R23 spike at 00:24?" | Streamlit → `POST /ask` → runner → SSE events streamed back into the chat |
-| Dashboard context buttons | "Investigate" on an anomaly row, "Explain" on a chart window | Same endpoint with a prompt template filled with `anomaly_id` or scope and time range |
+| Web UI, free text | Questions: "why did rack R23 spike at 00:24?" | `/api/ask` (Vite proxy) → `POST /ask` → runner → SSE events streamed back into the conversation |
+| Web UI, slash commands | Data views (overview, templates, anomalies, evidence + SHAP, findings, evaluation) rendered inline | `/api/data/*` → `GET /data/*` → tool functions directly. No agent run, no model cost |
+| Web UI, actions on results | "Investigate" on an anomaly shown inline | free-text path with a prompt filled in with the `anomaly_id` or scope and time range |
 | CLI | Batch runs and the checkpoint report: `logpulse investigate --dataset bgl` | runner directly, events printed with rich |
 | Claude Code (development) | Poking at the tools while building | stdio MCP server registered in `.mcp.json` |
 
 ```mermaid
 sequenceDiagram
-  participant U as User (dashboard)
-  participant S as Streamlit
+  participant U as User
+  participant S as Web UI (React)
   participant A as Agent service (FastAPI)
   participant R as Runner
   participant SDK as Claude Agent SDK
@@ -355,7 +373,7 @@ sequenceDiagram
   A-->>S: final answer + links to findings
 ```
 
-Why a separate service instead of calling the SDK inside Streamlit: Streamlit re-runs the whole script on every interaction, which would cut off or restart a running agent. A service keeps runs alive, holds the loaded data and tools once, applies budgets in one place, and lets the CLI and dashboard share one code path.
+Why runs live in a service rather than in the UI: a service keeps runs alive when the browser reconnects, holds the loaded data and tools once, applies budgets in one place, and lets the CLI and web UI share one code path. (It was also the reason Streamlit was a poor fit: it re-runs its whole script on every interaction. The UI moved to React on 2026-12-07; see `PRODUCT.md`.)
 
 ### 8.3 Later
 
@@ -368,7 +386,7 @@ A small open model distilled from logged trajectories, with optional GRPO using 
   `R = w1·(flagged true anomalous windows or instances) + w2·(lead time before alert burst) + w3·(share of claims verified) − w4·(false findings) − w5·(tool calls)`
 - **SFT:** distil verified Claude trajectories into a 7–8B open model.
 - **RL:** GRPO on the distilled model with `R`.
-- **Recommendation ranking:** optional contextual bandit over the Advisor's candidates, with feedback from the dashboard (simulated in the demo and labelled as such).
+- **Recommendation ranking:** optional contextual bandit over the Advisor's candidates, with feedback from the web UI (simulated in the demo and labelled as such).
 
 ## 10. Tech stack
 
@@ -376,7 +394,7 @@ A small open model distilled from logged trajectories, with optional GRPO using 
 |---|---|
 | Language, env | Python 3.12, uv |
 | Storage, query | Parquet + DuckDB, polars for transforms |
-| Log parsing | Drain3 with custom masking |
+| Log parsing | Drain3 algorithm with custom masking: native Rust extension (`logpulse_parse_rs`), `drain3` Python package as fallback |
 | ML | scikit-learn (IsolationForest), LightGBM (D2), PyTorch (DeepLog, D2) |
 | Explainability | shap |
 | Graph | NetworkX |
@@ -384,39 +402,42 @@ A small open model distilled from logged trajectories, with optional GRPO using 
 | Agents | Claude Agent SDK (`claude-agent-sdk`), Claude Opus 5.5 for the orchestrator |
 | Agent service | FastAPI + uvicorn, server-sent events |
 | Validation | pydantic |
-| UI | Streamlit + Plotly, httpx for the agent service |
+| UI | React 19 + TypeScript + Vite + Tailwind v4 (`web/`), Liquid Glass UI components where they fit |
+| Static report plots | matplotlib (checkpoint PNGs in `artifacts/reports/`) |
 | Tests | pytest |
 
 ## 11. Repository layout
 
 ```
 LogPulse/
-├── pyproject.toml
-├── README.md
+├── pyproject.toml, uv.lock
+├── README.md, PRODUCT.md     (PRODUCT.md: web UI product and design brief)
+├── .mcp.json                 stdio MCP server for Claude Code during development
 ├── docs/            ARCHITECTURE.md, PLAN.md, findings/
-├── scripts/         download_data.sh
+├── scripts/         download_data.sh, smoke_sdk.py, benchmark_parser.py
 ├── data/            raw/, processed/          (gitignored)
 ├── artifacts/       models/, reports/         (gitignored)
 ├── runs/            trajectory logs           (gitignored)
+├── rust/logpulse_parse_rs/   Rust extension: masking.rs, drain.rs, pipeline.rs, lib.rs
 ├── src/logpulse/
-│   ├── config.py
-│   ├── cli.py
-│   ├── ingest/      base.py, bgl.py, openstack.py, profile.py
-│   ├── parse/       masking.py, drain.py, templates.py
+│   ├── config.py, cli.py
+│   ├── ingest/      base.py, bgl.py, openstack.py, profile.py, writer.py
+│   ├── parse/       masking.py, drain.py, templates.py, validate.py
 │   ├── store/       duck.py, schema.py
-│   ├── features/    windows.py, sessions.py, matrices.py
-│   ├── detect/      base.py, stats.py, rare.py, iforest.py, markov.py, deeplog.py*, predictor.py*
+│   ├── features/    windows.py, sessions.py, matrices.py, taxonomy.py, plots.py, pipeline.py
+│   ├── detect/      base.py, stats.py, rare.py, iforest.py, markov.py, ensemble.py, pipeline.py,
+│   │                deeplog.py*, predictor.py*
 │   ├── explain/     shap_explain.py
 │   ├── graph/       build.py, query.py
 │   ├── evidence/    models.py, store.py
 │   ├── eval/        labels.py, metrics.py, report.py
-│   ├── tools/       query.py, anomalies.py, graph.py, findings.py   (plain functions)
-│   ├── mcp_server/  sdk_server.py (in-process), stdio_server.py (dev)
-│   ├── agents/      definitions.py, prompts/*.md, runner.py, events.py, trajectory.py
-│   └── api/         app.py (FastAPI: /ask, /runs/{id}/events, /threads)
-├── .mcp.json        stdio server for Claude Code during development
-├── dashboard/       app.py, pages/ (incl. ask.py chat page)
-└── tests/
+│   ├── tools/       query.py, anomalies.py, graph.py, findings.py, guardrails.py, context.py
+│   ├── mcp_server/  sdk_server.py (in-process), stdio_server.py (dev), stub_server.py (tests)
+│   ├── agents/      definitions.py, prompts/*.md, runner.py, events.py, trajectory.py, report.py
+│   └── api/         app.py (/ask, /runs/{id}/events, /runs/{id}/interrupt, /threads), data.py (/data/*)
+├── web/             React + Vite app: src/App.tsx, src/lib/ (api, commands, useConversation),
+│                    src/components/liquid-glass/
+└── tests/           one test module per package, plus test_tools_and_mcp.py, test_agents_and_api.py
 ```
 
 `*` = Day 2 or later.

@@ -20,7 +20,7 @@ flowchart LR
     A3 --> A6["D1.5 Basic graph"]
     A5 --> A7["D1.6 Evidence store + eval"]
     A5 & A6 & A7 --> A8["D1.7 Tools + MCP adapters"] --> A9["D1.8 Agent SDK runner + agent service"]
-    A5 --> A10["D1.9 Dashboard + Ask chat"]
+    A5 --> A10["D1.9 Web UI (React)"]
     A9 --> A10
     A9 & A10 --> A11["D1.10 Checkpoint pack"]
   end
@@ -48,7 +48,7 @@ flowchart LR
 | # | Task | Done when |
 |---|---|---|
 | 0.1 | `uv init --package`, Python 3.12, `src/logpulse` layout from ARCHITECTURE §11 | `uv run python -c "import logpulse"` works |
-| 0.2 | Dependencies: `duckdb polars pyarrow drain3 scikit-learn shap networkx pydantic mcp claude-agent-sdk fastapi uvicorn httpx python-dotenv streamlit plotly typer rich pytest pytest-asyncio ruff` | `uv sync` succeeds |
+| 0.2 | Python dependencies: `duckdb polars pyarrow drain3 scikit-learn shap networkx pydantic mcp claude-agent-sdk fastapi uvicorn httpx python-dotenv matplotlib typer rich pytest pytest-asyncio ruff`. Front end: Node + `npm install` in `web/`. Optional: Rust toolchain + maturin to build `logpulse_parse_rs` | `uv sync` and `npm run build` succeed |
 | 0.2b | `.env` with `ANTHROPIC_API_KEY` (gitignored) and `.env.example` committed. Check the Claude Code CLI is on PATH, since the Agent SDK runs it as a subprocess | a 3-line SDK smoke test (`query("say ok")`) prints a `ResultMessage` |
 | 0.3 | `config.py`: paths (`data/raw`, `data/processed`, `artifacts`, `runs`), window sizes, seeds, split dates | one config object imported everywhere |
 | 0.4 | `cli.py` (Typer): placeholders for `ingest`, `parse`, `features`, `detect`, `graph`, `eval`, `serve`, `pipeline` | `uv run logpulse --help` lists the commands |
@@ -72,6 +72,7 @@ flowchart LR
 |---|---|---|---|
 | 2.1 | Masking rules | Ordered regexes replaced by `<*>`: BGL location codes, UUIDs, `req-...`, IPv4[:port], hex (`0x[0-9a-f]+`), paths, numbers. Keep the masking list in config so it's easy to tune | unit tests for each mask |
 | 2.2 | Drain3 wrapper | `TemplateMiner` per dataset, `depth=4`, `sim_th≈0.4–0.5`, `max_children=100`. **Masked-message cache:** a dict from masked message to cluster ID, so repeated messages skip Drain3 entirely. Persist miner state to `data/processed/drain_<dataset>.bin` | BGL parse in under about 10 min. Cache hit rate logged |
+| 2.2b | Native parser | `rust/logpulse_parse_rs`: masking and Drain in Rust behind the same Python interface, selected automatically when installed. `scripts/benchmark_parser.py` checks bit-for-bit parity with the Python path and reports the speed-up | parity check passes; Python fallback still works without the wheel |
 | 2.3 | Parser validation | Run on the 2k samples and compare clusters with Loghub's `EventId` using **grouping accuracy** (a message counts as correct if its cluster has exactly the same members as the ground-truth group) | GA ≥ 0.9 on both datasets, or the gap is explained. Tune `sim_th` and masks here |
 | 2.4 | Write `events.parquet` | Add `template_id` and `params` to each event. Partition by dataset. Write `labels.parquet` separately (`event_id, label`) | DuckDB `SELECT count(*)` matches line counts |
 | 2.5 | `templates` table | `template_id, template, count, first_seen, last_seen, services[]` | top 20 templates per dataset look sensible on manual review |
@@ -142,19 +143,21 @@ All detectors implement `Detector.fit(train) / score(data) / explain(item) / to_
 | 8.4 | `agents/events.py` + `trajectory.py`: map `AssistantMessage` blocks (text, tool use, with `parent_tool_use_id` for subagents) and `ResultMessage` to `Event` objects. Write every event to `runs/<run_id>/trajectory.jsonl` | log file appears after a run |
 | 8.5 | `api/app.py` (FastAPI): `POST /ask {thread_id?, prompt}` → `{run_id, thread_id}`; `GET /runs/{run_id}/events` streams SSE; `POST /runs/{run_id}/interrupt`; thread → session ID map kept in a small JSON or SQLite file. Runs execute as background asyncio tasks with a concurrency limit of 1–2 | `curl -N` on the events endpoint shows a live run |
 | 8.6 | Safety tests: a run can't call Bash/Read/Write, cost cap stops a runaway run, a fabricated finding is rejected by the Verifier | tests pass |
-| 8.7 | `logpulse investigate --dataset bgl|openstack`: fixed orchestrator prompt (Explorer on the dataset, then Verifier, then summary) and a findings report generator → `docs/findings/day1.md` (top anomalies, affected services and components, early warning signals with evidence snippets, metrics, time windows) | report reads well without the dashboard |
+| 8.7 | `logpulse investigate --dataset bgl|openstack`: fixed orchestrator prompt (Explorer on the dataset, then Verifier, then summary) and a findings report generator → `docs/findings/day1.md` (top anomalies, affected services and components, early warning signals with evidence snippets, metrics, time windows) | report reads well without the web UI |
+| 8.8 | `api/data.py`: `/data/*` router (overview, templates, anomalies, evidence, metrics, findings, eval) calling the tool and eval functions directly, for the web UI's slash commands. Labels only through `/data/eval` | endpoints return the same shapes as the tools, no agent run |
 
-### D1.9 Dashboard (≈ 1.5 h, parallel track)
+### D1.9 Web UI (≈ 2 h, parallel track)
 
-| Page | Contents |
-|---|---|
-| Overview | Per dataset: line counts, time range, services, levels. Volume and error-rate timeline with anomaly markers |
-| Templates | Top templates, newly appearing templates, event-class breakdown |
-| Anomalies | Ranked table (detector, scope, window, score). Click one to see evidence lines, SHAP bar chart and the metric around the window |
-| Findings | Verified agent findings with links to their anomalies |
-| Ask LogPulse | Chat (`st.chat_input` / `st.chat_message`). Sends to `POST /ask`, renders the SSE stream live: text as it arrives, tool calls as collapsible "Explorer → list_anomalies(...)" steps, final answer with links to findings. Keeps `thread_id` in `st.session_state` so follow-ups resume the same agent session. Shows cost per answer |
-| Context buttons | "Investigate" on each anomaly row and "Explain this window" on timelines. They open the Ask page with a filled-in prompt (`Investigate anomaly A-bgl-000112 ...`) |
-| Evaluation | Detector P/R/F1 table, FATAL-baseline comparison, OpenStack instance ranking |
+React 19 + TypeScript + Vite + Tailwind v4 in `web/`, replacing the Streamlit dashboard (decision 2026-12-07, details in `PRODUCT.md`). Chat-first with no page navigation: every view renders inline in the conversation. Vite proxies `/api/*` to the agent service.
+
+| # | Task | Done when |
+|---|---|---|
+| 9.1 | Conversation shell: chat view and terminal (TUI) view over the same conversation, toggled with a right-to-left sweep. `thread_id` kept so follow-ups resume the agent session | both views show the same history |
+| 9.2 | Free text → `POST /api/ask`, then the SSE stream from `/api/runs/{id}/events` rendered live: text as it arrives, tool calls as collapsible "Explorer → list_anomalies(...)" steps grouped by `agent`, findings as cards, cost and turns from `done`. Interrupt button calls `/api/runs/{id}/interrupt` | a question streams to a final answer with links to findings |
+| 9.3 | Slash commands → `/api/data/*`, no model cost: `/overview <dataset>` (counts, time range, services, levels, volume and error-rate timeline), `/templates`, `/anomalies` (ranked table), `/evidence <id>` (log lines, SHAP bars, metric around the window), `/findings`, `/eval` (detector P/R/F1, FATAL baseline, OpenStack ranking) | each command renders an inline result |
+| 9.4 | Actions on inline results: "Investigate" on an anomaly sends a filled-in prompt (`Investigate anomaly A-bgl-000112 ...`) down the free-text path | one click starts an agent run about that anomaly |
+| 9.5 | Readable from a distance for the projected demo; labels appear only in the `/eval` view | checked on a projector-sized window |
+| 9.6 | Result kinds are pluggable so Day 2/3 can add incidents, predictions and recommendations | adding a kind needs one renderer, no shell changes |
 
 ### D1.10 Checkpoint pack (≈ 45 min)
 
@@ -164,7 +167,7 @@ All detectors implement `Detector.fit(train) / score(data) / explain(item) / to_
 | 10.2 | **Key patterns:** top templates, event classes, BGL alert bursts by month, severity ≠ alert (506,797 non-alert FATAL lines), OpenStack request flow api → compute |
 | 10.3 | **Early signals:** top anomalies with evidence and SHAP, lead time before the June 2005 alert burst (qualitative on Day 1, measured on Day 2), whether the 4 injected OpenStack instances ranked near the top |
 | 10.4 | **Architecture:** HLD diagram, plus how Day 1 output feeds correlation and prediction on Day 2 |
-| 10.5 | A live run: a question typed into the dashboard's Ask page, answered by the orchestrator and Explorer through the tools, checked by the Verifier |
+| 10.5 | A live run: a question typed into the web UI, answered by the orchestrator and Explorer through the tools, checked by the Verifier, with slash-command views of the evidence |
 
 ### Day 1 schedule (single developer, about 12 h; split across people where marked)
 
@@ -186,7 +189,7 @@ gantt
   D1.7 Tools + MCP         :a7, after a6, 90m
   D1.8 Runner + service    :a8, after a7, 150m
   section Presentation
-  D1.9 Dashboard + Ask     :a9, after a4, 120m
+  D1.9 Web UI              :a9, after a4, 120m
   D1.10 Checkpoint pack    :a10, after a8, 45m
 ```
 
@@ -194,13 +197,13 @@ gantt
 - Person A: D1.1 → D1.2 → D1.3 (data path)
 - Person B: D1.4 → D1.6 (detectors and eval), starting on the 2k samples before full data is ready
 - Person C: D1.0 smoke test → D1.8 runner and service against two stub tools, then D1.5 → D1.7 on real data
-- Person D: D1.9 dashboard (Ask page against the stub service first), then D1.10
+- Person D: D1.9 web UI (chat against the stub service first), then D1.10
 
 **Day 1 risks**
 
 | Risk | Mitigation |
 |---|---|
-| Drain3 is slow on 4.7M lines | masked-message cache. Fallback: parse distinct masked messages only and join back |
+| Drain3 is slow on 4.7M lines | masked-message cache plus the Rust parser (`logpulse_parse_rs`), with parity checked against Python |
 | Poor template quality (over- or under-merging) | validate with GA on the 2k samples. Tune masks before `sim_th` |
 | June 2005 dominates BGL metrics | chronological splits, report per month |
 | OpenStack has only 4 positive instances | present it as a ranking case study, not an F1 score |
@@ -208,7 +211,7 @@ gantt
 | Label leakage into the agent | labels in a separate file, read only by `eval`, tested |
 | Agent runs cost too much or loop | `max_turns`, `max_budget_usd` per run, cost shown in the UI |
 | The agent reaches the filesystem or shell | built-in tools disallowed, `setting_sources=[]`, test that asserts it |
-| Streamlit reruns kill agent runs | runs live in the FastAPI service, Streamlit only reads the event stream |
+| UI disconnects kill agent runs | runs live in the FastAPI service; the web UI only reads the event stream |
 
 ---
 
@@ -240,7 +243,7 @@ gantt
 ### D2.5 Agents (≈ 1.5 h)
 - `correlator` and `predictor` `AgentDefinition`s and prompts, plus the `correlate` and `predict_failure` tools in the in-process server.
 - Orchestrator prompt updated to route questions about causes to the Correlator and questions about risk to the Predictor.
-- Dashboard: incidents page with "Investigate incident" buttons.
+- Web UI: `/incidents` result kind with "Investigate incident" actions.
 - Trajectory logs feed the stretch learning loop.
 
 **Day 2 checkpoint:** incidents with likely origins and lag chains, failure forecasts with lead time and drivers, DeepLog vs Markov comparison.
@@ -256,11 +259,11 @@ gantt
 ### D3.2 Advisor agent (≈ 1.5 h)
 - Takes a verified incident, its SHAP drivers and the KB candidates, and writes ranked recommendations with evidence and confidence. The Verifier checks citations.
 - Optional: counterfactuals with DiCE on the failure predictor ("bring X below Y and risk drops from 0.82 to 0.15").
-- Optional: contextual bandit ranking over the Advisor's candidates, with feedback buttons in the dashboard. Simulated feedback in the demo, labelled as simulated.
+- Optional: contextual bandit ranking over the Advisor's candidates, with feedback buttons in the web UI. Simulated feedback in the demo, labelled as simulated.
 
 ### D3.3 Polish, evaluation and demo (rest of day)
 - Final evaluation report: parser GA, detector table, predictor PR-AUC and lead time, OpenStack case study.
-- Dashboard: incidents page, graph view of an incident subgraph, recommendations page.
+- Web UI: inline graph view of an incident subgraph, recommendation result kind.
 - Demo script: one BGL incident and one OpenStack incident walked through all five stages, ending with a recommendation.
 - Optional, labelled synthetic CPU and memory series aligned to known failures, if the demo needs the "resource rising before degradation" scenario.
 

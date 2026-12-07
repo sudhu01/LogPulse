@@ -26,6 +26,17 @@ uv run pytest
 
 Each stage also runs on its own (`ingest`, `profile`, `parse`, `features`, `plots`), with `-d bgl|openstack`.
 
+## Dashboard
+
+React + TypeScript in `web/` (D1.9), with [Liquid Glass UI](https://liquidglass.onemorethink.dev/) components. Two views over one conversation: a glass chat (default) and a macOS-style terminal, switched by the toggle top-right.
+
+```bash
+uv run logpulse serve             # agent service on :8000 (add --stub for the two-tool stub server)
+cd web && pnpm install && pnpm dev   # http://localhost:5173, proxies /api to :8000
+```
+
+Slash commands (`/overview`, `/templates`, `/anomalies`, `/evidence <id>`, `/findings`, `/eval`, `/use`, `/help`) read the tools directly through `/data/*` and cost nothing. Anything else is sent to the agent (`POST /ask` + SSE) and shows its cost. Point the dev server at another API with `LOGPULSE_API=http://host:port pnpm dev`.
+
 ## Outputs
 
 | Path | Contents |
